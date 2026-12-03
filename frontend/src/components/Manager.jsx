@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Eye, EyeOff, Copy, Pencil, Trash2 } from "lucide-react";
 import { v4 as uuidv4 } from 'uuid';
 
-const API_URL = "http://localhost:3000/";
+const API_URL = "https://passop-labf.onrender.com/";
 
 function Manager() {
   const [show, setShow] = useState(false);

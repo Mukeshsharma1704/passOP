@@ -6,18 +6,17 @@ const cors = require('cors');
 
 dotenv.config();
 
-const url = 'mongodb://localhost:27017';
+const url = process.env.MONGO_URI;
 const client = new MongoClient(url);
 
 const dbName = 'passOP';
 const app = express();
-const port = 3000;
+const port = process.env.PORT || 3000;
 
-
-app.use(cors({origin: process.env.FRONTEND_ORIGIN}));
+app.use(cors({
+  origin: process.env.FRONTEND_ORIGIN || true
+}));
 app.use(bodyparser.json());
-
-client.connect();
 
 // Get all passwords from the database
 app.get('/', async (req, res) => {
@@ -45,6 +44,22 @@ app.delete('/', async (req, res) => {
   res.send({ success: true, result: findResult });
 });
 
-app.listen(port, () => {
-  console.log(`Example app listening on port http://localhost:${port}`);
-});
+async function startServer() {
+  if (!url) {
+    console.error('Missing MONGO_URI environment variable');
+    process.exit(1);
+  }
+
+  try {
+    await client.connect();
+    console.log('Connected to MongoDB Atlas');
+    app.listen(port, () => {
+      console.log(`Server listening on port ${port}`);
+    });
+  } catch (err) {
+    console.error('MongoDB connection error:', err);
+    process.exit(1);
+  }
+}
+
+startServer();
